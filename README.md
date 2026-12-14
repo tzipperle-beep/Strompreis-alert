@@ -25,9 +25,14 @@ Versand erfolgt per SMTP (Standard: Gmail).
      (Standard: `smtp.gmail.com` / `465`)
 
 3. Fertig. Der Workflow [`strompreis-alert.yml`](.github/workflows/strompreis-alert.yml)
-   läuft automatisch zweimal täglich (13:00 und 19:00 Uhr MESZ, im Winter
-   wegen der fixen UTC-Zeit 12:00 und 18:00 Uhr MEZ) und prüft die Preise für
-   den nächsten Tag. Gibt es negative Preisperioden, kommt eine E-Mail wie:
+   versucht mehrmals täglich (12, 14, 16, 18, 20, 22 Uhr UTC), die Preise für
+   den nächsten Tag zu prüfen. Mehrere Zeitpunkte, weil GitHub geplante
+   Workflows auf wenig aktiven Repos oft verzögert oder zusammenfasst –
+   damit steigt die Chance, dass mindestens ein Lauf nach Veröffentlichung
+   der Day-Ahead-Preise (ca. 12:30 Uhr MEZ) tatsächlich stattfindet. Ein
+   Lauf vor der Veröffentlichung beendet sich sauber ohne E-Mail (Log:
+   "noch nicht veröffentlicht"). Gibt es negative Preisperioden, kommt eine
+   E-Mail wie:
 
    ```
    Betreff: Negative Strompreise am 2026-06-28
