@@ -31,11 +31,18 @@ except ImportError:  # pragma: no cover
 
 def fetch_prices(date_str: str, retries: int = 3, backoff_seconds: int = 20) -> dict | None:
     for attempt in range(1, retries + 1):
-        response = requests.get(
-            ENERGY_CHARTS_URL,
-            params={"bzn": BIDDING_ZONE, "start": date_str, "end": date_str},
-            timeout=30,
-        )
+        try:
+            response = requests.get(
+                ENERGY_CHARTS_URL,
+                params={"bzn": BIDDING_ZONE, "start": date_str, "end": date_str},
+                timeout=30,
+            )
+        except requests.exceptions.RequestException:
+            # Verbindungsfehler/Timeout: wie ein 5xx behandeln und erneut versuchen.
+            if attempt < retries:
+                time.sleep(backoff_seconds)
+                continue
+            raise
         if response.status_code == 404:
             # Day-Ahead-Preise fuer diesen Tag sind noch nicht veroeffentlicht
             # (Boersen-Auktion laeuft erst gegen 12:30-13:00 Uhr).
